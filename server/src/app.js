@@ -3,6 +3,7 @@ const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
 const eventRoutes = require('./routes/eventRoutes');
 const app = express();
+const bookingRoutes = require('./routes/bookingRoutes');
 
 // Middleware
 app.use(cors({
@@ -22,6 +23,6 @@ app.get('/api/health', (req, res) => {
   // Authentication routes
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);
-
+app.use('/api/bookings', bookingRoutes);
 
 module.exports = app;
