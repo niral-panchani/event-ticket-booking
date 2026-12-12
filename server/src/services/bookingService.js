@@ -85,6 +85,16 @@ const getMyBookings = async (userId) => {
       .sort({ createdAt: -1 });
   };
 
+
+const getAllBookings = async () => {
+    return Booking.find()
+      .populate('user', 'name email')
+      .populate('event', 'title category location date price')
+      .sort({ createdAt: -1 });
+  };
+
+  
+
   const cancelBooking = async (bookingId, userId) => {
     if (!mongoose.isValidObjectId(bookingId)) {
       const error = new Error('Invalid booking ID');
@@ -150,5 +160,6 @@ const getMyBookings = async (userId) => {
 module.exports =
  { createBooking,
     getMyBookings,
-    cancelBooking
+    cancelBooking,
+    getAllBookings
 };

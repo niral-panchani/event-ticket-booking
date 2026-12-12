@@ -2,7 +2,8 @@
 const {
     createBooking,
     getMyBookings: getMyBookingsService,
-    cancelBooking: cancelBookingService
+    cancelBooking: cancelBookingService,
+    getAllBookings: getAllBookingsService
   } = require('../services/bookingService');
   
   // Create a new ticket booking
@@ -72,10 +73,30 @@ const {
       });
     }
   };
+
+
+const getAllBookings = async (req, res) => {
+    try {
+      const bookings = await getAllBookingsService();
+  
+      return res.status(200).json({
+        status: 'success',
+        results: bookings.length,
+        data: { bookings }
+      });
+    } catch (error) {
+      return res.status(500).json({
+        status: 'error',
+        message: 'Failed to fetch all bookings'
+      });
+    }
+  };
+  
   
   module.exports = {
     bookTickets,
     getMyBookings,
-    cancelBooking
+    cancelBooking,
+    getAllBookings
   };
   

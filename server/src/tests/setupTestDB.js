@@ -1,4 +1,3 @@
-
 require('dotenv').config({ quiet: true });
 
 const mongoose = require('mongoose');
@@ -18,8 +17,11 @@ const setupTestDB = () => {
       throw new Error('Could not identify the test database in MONGO_URI');
     }
 
-    await mongoose.connect(testUri);
-  });
+    await mongoose.connect(testUri, {
+        serverSelectionTimeoutMS: 60000
+      });
+  
+    console.log('Connected to MongoDB test database');  });
 
   afterEach(async () => {
     // Clear test data without dropping the database.
