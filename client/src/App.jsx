@@ -1,21 +1,58 @@
-function App() {
+
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+
+import MainLayout from './components/layout/MainLayout';
+import ProtectedRoute from './routes/ProtectedRoute';
+import PublicRoute from './routes/PublicRoute';
+
+import Home from './pages/Home';
+import NotFound from './pages/NotFound';
+import Register from './pages/auth/Register';
+import Login from './pages/auth/Login';
+import EventDetails from './pages/events/EventDetails';
+import MyBookings from './pages/user/MyBookings';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import ManageEvents from './pages/admin/ManageEvents';
+import CreateEvent from './pages/admin/CreateEvent';
+import EditEvent from './pages/admin/EditEvent';
+import AdminBookings from './pages/admin/AdminBookings';
+
+import { Toaster } from 'react-hot-toast';
+
+const App = () => {
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold text-white">
-          Event Ticket Booking
-        </h1>
+    <BrowserRouter>
+      <Toaster position="top-right" />
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/events/:id" element={<EventDetails />} />
 
-        <p className="mt-3 text-slate-400">
-          Discover. Book. Experience.
-        </p>
+          <Route element={<PublicRoute />}>
+            {/* Login and Register pages will be added here */}
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
 
-        <button className="mt-6 rounded-lg bg-indigo-600 px-6 py-3 text-white hover:bg-indigo-700">
-          Explore Events
-        </button>
-      </div>
-    </div>
-  )
-}
+          <Route element={<ProtectedRoute allowedRoles={['user']} />}>
+            {/* User pages will be added here */}
+            <Route path="/my-bookings" element={<MyBookings />} />
+          </Route>
 
-export default App
+          <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+            {/* Admin pages will be added here */}
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/events" element={<ManageEvents />} />
+            <Route path="/admin/events/create" element={<CreateEvent />} />
+            <Route path="/admin/events/edit/:id" element={<EditEvent />} />
+            <Route path="/admin/bookings" element={<AdminBookings />} />
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+};
+
+export default App;
