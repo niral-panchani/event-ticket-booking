@@ -1,5 +1,72 @@
 const Event = require('../models/Event');
 
+const createEvent = async (req, res) => {
+    try {
+      const {
+        title,
+        description,
+        category,
+        location,
+        date,
+        price,
+        totalTickets,
+        image
+      } = req.body;
+  
+      if (
+        !title ||
+        !description ||
+        !category ||
+        !location ||
+        !date ||
+        price === undefined ||
+        totalTickets === undefined
+      ) {
+        return res.status(400).json({
+          status: 'error',
+          message: 'Please provide all required event details'
+        });
+      }
+  
+      if (
+        Number.isNaN(Date.parse(date)) ||
+        new Date(date) <= new Date() ||
+        !Number.isFinite(Number(price)) ||
+        Number(price) < 0 ||
+        !Number.isInteger(Number(totalTickets)) ||
+        Number(totalTickets) < 1
+      ) {
+        return res.status(400).json({
+          status: 'error',
+          message: 'Please provide valid event details'
+        });
+      }
+  
+      const event = await Event.create({
+        title,
+        description,
+        category,
+        location,
+        date,
+        price: Number(price),
+        totalTickets: Number(totalTickets),
+        availableTickets: Number(totalTickets),
+        image: image || '',
+        createdBy: req.user._id
+      });
+  
+      return res.status(201).json({
+        status: 'success',
+        data: { event }
+      });
+    } catch (error) {
+      return res.status(500).json({
+        status: 'error',
+        message: 'Failed to create event'
+      });
+    }
+  };
+
 // Get all upcoming events
 const getEvents = async (req, res) => {
   try {
@@ -69,5 +136,6 @@ const getEventById = async (req, res) => {
 
 module.exports = {
   getEvents,
-  getEventById
+  getEventById,
+  createEvent
 };
