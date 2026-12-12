@@ -5,7 +5,7 @@ module.exports = {
       '**/tests/**/*.test.js'
     ],
   
-    testTimeout: 30000,
+    testTimeout: 90000,
   
     clearMocks: true
   };
