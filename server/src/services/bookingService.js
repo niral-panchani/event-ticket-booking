@@ -79,4 +79,76 @@ const createBooking = async (userId, eventId, quantity) => {
   }
 };
 
-module.exports = { createBooking };
+const getMyBookings = async (userId) => {
+    return Booking.find({ user: userId })
+      .populate('event')
+      .sort({ createdAt: -1 });
+  };
+
+  const cancelBooking = async (bookingId, userId) => {
+    if (!mongoose.isValidObjectId(bookingId)) {
+      const error = new Error('Invalid booking ID');
+      error.statusCode = 400;
+      throw error;
+    }
+  
+    const session = await mongoose.startSession();
+  
+    let cancelledBooking;
+  
+    try {
+      await session.withTransaction(async () => {
+        const booking = await Booking.findById(bookingId).session(session);
+  
+        if (!booking) {
+          const error = new Error('Booking not found');
+          error.statusCode = 404;
+          throw error;
+        }
+  
+        if (booking.user.toString() !== userId.toString()) {
+          const error = new Error('You cannot cancel another user booking');
+          error.statusCode = 403;
+          throw error;
+        }
+  
+        if (booking.status === 'cancelled') {
+          const error = new Error('Booking is already cancelled');
+          error.statusCode = 400;
+          throw error;
+        }
+  
+        const event = await Event.findById(booking.event).session(session);
+  
+        if (!event) {
+          const error = new Error('Event not found');
+          error.statusCode = 404;
+          throw error;
+        }
+  
+        if (event.date <= new Date()) {
+          const error = new Error('Cannot cancel booking after event starts');
+          error.statusCode = 400;
+          throw error;
+        }
+  
+        event.availableTickets += booking.quantity;
+        await event.save({ session });
+  
+        booking.status = 'cancelled';
+        await booking.save({ session });
+  
+        cancelledBooking = booking;
+      });
+  
+      return cancelledBooking;
+    } finally {
+      await session.endSession();
+    }
+  };
+
+module.exports =
+ { createBooking,
+    getMyBookings,
+    cancelBooking
+};

@@ -5,6 +5,7 @@ const eventRoutes = require('./routes/eventRoutes');
 const app = express();
 const bookingRoutes = require('./routes/bookingRoutes');
 
+
 // Middleware
 app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:5173'
@@ -24,5 +25,4 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/bookings', bookingRoutes);
-
 module.exports = app;
