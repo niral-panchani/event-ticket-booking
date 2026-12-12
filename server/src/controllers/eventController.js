@@ -134,8 +134,143 @@ const getEventById = async (req, res) => {
   }
 };
 
+const updateEvent = async (req, res) => {
+    try {
+      const allowedFields = [
+        'title',
+        'description',
+        'category',
+        'location',
+        'date',
+        'price',
+        'totalTickets',
+        'image'
+      ];
+  
+      const updates = {};
+  
+      for (const field of allowedFields) {
+        if (req.body[field] !== undefined) {
+          updates[field] = req.body[field];
+        }
+      }
+  
+      if (Object.keys(updates).length === 0) {
+        return res.status(400).json({
+          status: 'error',
+          message: 'No valid fields provided for update'
+        });
+      }
+  
+      if (
+        updates.date !== undefined &&
+        (
+          Number.isNaN(Date.parse(updates.date)) ||
+          new Date(updates.date) <= new Date()
+        )
+      ) {
+        return res.status(400).json({
+          status: 'error',
+          message: 'Event date must be in the future'
+        });
+      }
+  
+      if (
+        updates.price !== undefined &&
+        (!Number.isFinite(Number(updates.price)) || Number(updates.price) < 0)
+      ) {
+        return res.status(400).json({
+          status: 'error',
+          message: 'Invalid event price'
+        });
+      }
+  
+      if (
+        updates.totalTickets !== undefined &&
+        (!Number.isInteger(Number(updates.totalTickets)) ||
+          Number(updates.totalTickets) < 1)
+      ) {
+        return res.status(400).json({
+          status: 'error',
+          message: 'Invalid ticket quantity'
+        });
+      }
+  
+      if (updates.price !== undefined) {
+        updates.price = Number(updates.price);
+      }
+  
+      if (updates.totalTickets !== undefined) {
+        updates.totalTickets = Number(updates.totalTickets);
+      }
+  
+      const event = await Event.findByIdAndUpdate(
+        req.params.id,
+        { $set: updates },
+        { new: true, runValidators: true }
+      );
+  
+      if (!event) {
+        return res.status(404).json({
+          status: 'error',
+          message: 'Event not found'
+        });
+      }
+  
+      return res.status(200).json({
+        status: 'success',
+        data: { event }
+      });
+    } catch (error) {
+      if (error.name === 'CastError') {
+        return res.status(400).json({
+          status: 'error',
+          message: 'Invalid event ID'
+        });
+      }
+  
+      return res.status(400).json({
+        status: 'error',
+        message: 'Failed to update event'
+      });
+    }
+  };
+
+  const deleteEvent = async (req, res) => {
+    try {
+      const event = await Event.findByIdAndDelete(req.params.id);
+  
+      if (!event) {
+        return res.status(404).json({
+          status: 'error',
+          message: 'Event not found'
+        });
+      }
+  
+      return res.status(200).json({
+        status: 'success',
+        message: 'Event deleted successfully'
+      });
+    } catch (error) {
+      if (error.name === 'CastError') {
+        return res.status(400).json({
+          status: 'error',
+          message: 'Invalid event ID'
+        });
+      }
+  
+      return res.status(500).json({
+        status: 'error',
+        message: 'Failed to delete event'
+      });
+    }
+  };
+
+
 module.exports = {
   getEvents,
   getEventById,
-  createEvent
+  createEvent,
+  updateEvent,
+  deleteEvent
 };
