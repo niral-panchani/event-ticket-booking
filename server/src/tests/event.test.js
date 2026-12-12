@@ -278,3 +278,121 @@ describe('POST /api/events', () => {
       expect(response.body.status).toBe('error');
     });
   });
+
+  describe('GET /api/events - Search and Filters', () => {
+    let admin;
+  
+    beforeEach(async () => {
+      admin = await User.create({
+        name: 'Event Admin',
+        email: 'filter-admin@example.com',
+        password: 'password123',
+        role: 'admin'
+      });
+  
+      await Event.create([
+        {
+          title: 'Rock Music Festival',
+          description: 'Live rock music',
+          category: 'Music',
+          location: 'Surat',
+          date: new Date(Date.now() + 86400000),
+          price: 500,
+          totalTickets: 100,
+          availableTickets: 100,
+          createdBy: admin._id
+        },
+        {
+          title: 'Technology Conference',
+          description: 'Latest technology trends',
+          category: 'Technology',
+          location: 'Ahmedabad',
+          date: new Date(Date.now() + 172800000),
+          price: 800,
+          totalTickets: 200,
+          availableTickets: 200,
+          createdBy: admin._id
+        },
+        {
+          title: 'Music Night',
+          description: 'An evening of music',
+          category: 'Music',
+          location: 'Ahmedabad',
+          date: new Date(Date.now() + 259200000),
+          price: 300,
+          totalTickets: 50,
+          availableTickets: 50,
+          createdBy: admin._id
+        },
+        {
+          title: 'Past Music Event',
+          description: 'An old event',
+          category: 'Music',
+          location: 'Surat',
+          date: new Date(Date.now() - 86400000),
+          price: 200,
+          totalTickets: 50,
+          availableTickets: 50,
+          createdBy: admin._id
+        }
+      ]);
+    });
+  
+    test('should search events by title without case sensitivity', async () => {
+      const response = await request(app)
+        .get('/api/events?search=ROCK');
+  
+      expect(response.statusCode).toBe(200);
+      expect(response.body.data.events).toHaveLength(1);
+      expect(response.body.data.events[0].title).toBe('Rock Music Festival');
+    });
+  
+    test('should filter events by category', async () => {
+      const response = await request(app)
+        .get('/api/events?category=Music');
+  
+      expect(response.statusCode).toBe(200);
+      expect(response.body.data.events).toHaveLength(2);
+    });
+  
+    test('should filter events by location', async () => {
+      const response = await request(app)
+        .get('/api/events?location=sur');
+  
+      expect(response.statusCode).toBe(200);
+      expect(response.body.data.events).toHaveLength(1);
+      expect(response.body.data.events[0].location).toBe('Surat');
+    });
+  
+    test('should combine search and category filters', async () => {
+      const response = await request(app)
+        .get('/api/events?search=music&category=Music');
+  
+      expect(response.statusCode).toBe(200);
+      expect(response.body.data.events).toHaveLength(2);
+    });
+  
+    test('should return only upcoming events', async () => {
+      const response = await request(app)
+        .get('/api/events');
+  
+      expect(response.statusCode).toBe(200);
+  
+      response.body.data.events.forEach((event) => {
+        expect(new Date(event.date).getTime()).toBeGreaterThan(Date.now());
+      });
+    });
+  
+    test('should sort events by date in ascending order', async () => {
+      const response = await request(app)
+        .get('/api/events');
+  
+      expect(response.statusCode).toBe(200);
+  
+      const dates = response.body.data.events.map(
+        (event) => new Date(event.date).getTime()
+      );
+  
+      expect(dates).toEqual([...dates].sort((a, b) => a - b));
+    });
+  });
